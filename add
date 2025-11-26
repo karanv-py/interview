@@ -1,0 +1,92 @@
+(((What this does:
+Parses input strings to floats.
+
+Checks every number strictly matches the input category.
+
+If any number does not match (e.g., a positive in the negative box), it shows an error in that section.
+
+Only sums if all numbers are valid for that category.
+
+The app stays running and independent for each section.
+
+Try entering positive numbers in the negative box to see the error, and vice versa.)))
+
+
+import tkinter as tk
+from tkinter import messagebox
+
+class ValidatedAdderApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Validated Number Adder")
+
+        # Negative numbers section
+        tk.Label(root, text="Enter negative numbers (comma separated):").pack()
+        self.neg_entry = tk.Entry(root, width=40)
+        self.neg_entry.pack()
+        tk.Button(root, text="Calculate Negative Sum", command=self.calculate_negative).pack()
+        self.neg_result = tk.Label(root, text="")
+        self.neg_result.pack(pady=(0, 10))
+
+        # Positive numbers section
+        tk.Label(root, text="Enter positive numbers (comma separated):").pack()
+        self.pos_entry = tk.Entry(root, width=40)
+        self.pos_entry.pack()
+        tk.Button(root, text="Calculate Positive Sum", command=self.calculate_positive).pack()
+        self.pos_result = tk.Label(root, text="")
+        self.pos_result.pack(pady=(0, 10))
+
+        # Float numbers section
+        tk.Label(root, text="Enter float numbers (comma separated):").pack()
+        self.float_entry = tk.Entry(root, width=40)
+        self.float_entry.pack()
+        tk.Button(root, text="Calculate Float Sum", command=self.calculate_float).pack()
+        self.float_result = tk.Label(root, text="")
+        self.float_result.pack(pady=(0, 10))
+
+    def parse_and_validate(self, input_str, category):
+        if not input_str.strip():
+            return []
+        try:
+            numbers = [float(n.strip()) for n in input_str.split(',')]
+        except ValueError:
+            raise ValueError("Please enter valid numbers separated by commas.")
+        
+        # Validate all match category
+        for n in numbers:
+            if category == 'negative' and n >= 0:
+                raise ValueError(f"Number {n} is not negative.")
+            elif category == 'positive' and n <= 0:
+                raise ValueError(f"Number {n} is not positive.")
+            elif category == 'float' and n.is_integer():
+                raise ValueError(f"Number {n} is not a float.")
+        return numbers
+
+    def calculate_negative(self):
+        try:
+            numbers = self.parse_and_validate(self.neg_entry.get(), 'negative')
+            total = sum(numbers)
+            self.neg_result.config(text=f"Sum of negative numbers: {total}")
+        except Exception as e:
+            self.neg_result.config(text=f"Error: {e}")
+
+    def calculate_positive(self):
+        try:
+            numbers = self.parse_and_validate(self.pos_entry.get(), 'positive')
+            total = sum(numbers)
+            self.pos_result.config(text=f"Sum of positive numbers: {total}")
+        except Exception as e:
+            self.pos_result.config(text=f"Error: {e}")
+
+    def calculate_float(self):
+        try:
+            numbers = self.parse_and_validate(self.float_entry.get(), 'float')
+            total = sum(numbers)
+            self.float_result.config(text=f"Sum of float numbers: {total}")
+        except Exception as e:
+            self.float_result.config(text=f"Error: {e}")
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = ValidatedAdderApp(root)
+    root.mainloop()
